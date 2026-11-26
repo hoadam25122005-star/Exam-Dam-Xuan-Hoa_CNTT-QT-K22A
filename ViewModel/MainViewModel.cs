@@ -2,6 +2,7 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -9,9 +10,11 @@ namespace MauiApp2.ViewModel
 {
    public partial class MainViewModel : ObservableObject
     {
-        public MainViewModel()
+        IConnectivity connectivity;
+        public MainViewModel(IConnectivity connectivity)
         {
             items = new ObservableCollection<string>();
+            this.connectivity = connectivity;
         }
         [ObservableProperty]
         ObservableCollection<string> items;
@@ -20,9 +23,14 @@ namespace MauiApp2.ViewModel
         string text = string.Empty;
       
         [RelayCommand]
-        void Add()
+        async Task Add()
         { if(string.IsNullOrWhiteSpace(text))
             {
+                return;
+            }
+            if(connectivity.NetworkAccess != NetworkAccess.Internet)
+            {
+                await Shell.Current.DisplayAlert("No Internet", "Please check your internet connection", "OK");
                 return;
             }
             items.Add(text);  
